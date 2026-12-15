@@ -15,12 +15,12 @@ process.env.NODE_ENV = process.env.NODE_ENV || "production";
 
 const apiDir = path.join(__dirname, "apps", "api");
 const webDir = path.join(__dirname, "apps", "web");
-const dbPath = path.join(apiDir, "prisma", "dev.db");
-
-// Normaliza SQLite relativo (Hostinger suele poner file:./prisma/dev.db)
-const rawDb = process.env.DATABASE_URL || "";
-if (!rawDb || rawDb.startsWith("file:./") || rawDb.startsWith("file:prisma")) {
-  process.env.DATABASE_URL = `file:${dbPath}`;
+// Prisma 6 resuelve las rutas SQLite relativas desde el directorio del schema,
+// no desde apps/api. Conserva exactamente esa semántica también en producción.
+const rawDb = process.env.DATABASE_URL || "file:./dev.db";
+if (rawDb.startsWith("file:") && rawDb !== "file::memory:") {
+  const sqlitePath = rawDb.slice(5);
+  process.env.DATABASE_URL = `file:${path.resolve(apiDir, "prisma", sqlitePath)}`;
 }
 
 // El paquete compartido exporta fuentes TypeScript. Registra el loader antes
