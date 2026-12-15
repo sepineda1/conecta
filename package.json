@@ -1,0 +1,17 @@
+{
+  "name": "ipuc-conecta",
+  "private": true,
+  "version": "1.0.0",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @ipuc/api --filter @ipuc/web dev",
+    "dev:api": "pnpm --filter @ipuc/api dev",
+    "dev:web": "pnpm --filter @ipuc/web dev",
+    "dev:mobile": "pnpm --filter @ipuc/mobile start",
+    "build": "pnpm -r build",
+    "db:generate": "pnpm --filter @ipuc/api db:generate",
+    "db:migrate": "pnpm --filter @ipuc/api db:migrate",
+    "db:seed": "pnpm --filter @ipuc/api db:seed",
+    "setup": "pnpm install && pnpm db:generate && pnpm db:migrate && pnpm db:seed"
+  }
+}

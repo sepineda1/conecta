@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String
+  name         String
+  role         String
+  createdAt    DateTime @default(now())
+  ledRefams    Refam[]  @relation("RefamLeader")
+}
+
+model Cult {
+  id        String   @id @default(uuid())
+  date      String
+  type      String
+  note      String   @default("")
+  caballeros Int     @default(0)
+  damas     Int      @default(0)
+  jovenes   Int      @default(0)
+  adolescentes Int   @default(0)
+  ninos     Int      @default(0)
+  amigos    Int      @default(0)
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  visits    Visit[]
+}
+
+model Friend {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String   @default("")
+  notes     String   @default("")
+  refamId   String?
+  refam     Refam?   @relation(fields: [refamId], references: [id])
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  visits    Visit[]
+}
+
+model Refam {
+  id           String   @id @default(uuid())
+  name         String
+  code         String   @default("")
+  leaderName   String
+  helpers      String   @default("")
+  location     String   @default("")
+  active       Boolean  @default(true)
+  leaderUserId String?
+  leaderUser   User?    @relation("RefamLeader", fields: [leaderUserId], references: [id])
+  version      Int      @default(1)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  friends      Friend[]
+}
+
+model Visit {
+  id        String   @id @default(uuid())
+  cultId    String
+  friendId  String
+  cult      Cult     @relation(fields: [cultId], references: [id], onDelete: Cascade)
+  friend    Friend   @relation(fields: [friendId], references: [id], onDelete: Cascade)
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+
+  @@unique([cultId, friendId])
+}
+
+model SyncOperation {
+  id        String   @id
+  createdAt DateTime @default(now())
+}
