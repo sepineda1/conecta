@@ -8,10 +8,15 @@
     "dev:api": "pnpm --filter @ipuc/api dev",
     "dev:web": "pnpm --filter @ipuc/web dev",
     "dev:mobile": "pnpm --filter @ipuc/mobile start",
-    "build": "pnpm -r build",
+    "build": "pnpm --filter @ipuc/api exec prisma db push && pnpm --filter @ipuc/api run build && pnpm --filter @ipuc/web run build",
+    "start": "node server.mjs",
+    "postbuild": "pnpm --filter @ipuc/api run db:seed || true",
     "db:generate": "pnpm --filter @ipuc/api db:generate",
     "db:migrate": "pnpm --filter @ipuc/api db:migrate",
     "db:seed": "pnpm --filter @ipuc/api db:seed",
     "setup": "pnpm install && pnpm db:generate && pnpm db:migrate && pnpm db:seed"
+  },
+  "dependencies": {
+    "next": "^15.1.3"
   }
 }
