@@ -3,6 +3,7 @@
  * Sirve Next.js (panel) + API Express en /api y /health.
  */
 import { createServer } from "node:http";
+import { createRequire } from "node:module";
 import { parse } from "node:url";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -21,6 +22,12 @@ const rawDb = process.env.DATABASE_URL || "";
 if (!rawDb || rawDb.startsWith("file:./") || rawDb.startsWith("file:prisma")) {
   process.env.DATABASE_URL = `file:${dbPath}`;
 }
+
+// El paquete compartido exporta fuentes TypeScript. Registra el loader antes
+// de importar la API, incluso cuando Hostinger ejecuta `node server.mjs`.
+const apiRequire = createRequire(path.join(apiDir, "package.json"));
+const { register } = await import(pathToFileURL(apiRequire.resolve("tsx/esm/api")).href);
+register();
 
 const apiModulePath = pathToFileURL(path.join(apiDir, "dist", "app.js")).href;
 const { createApiApp } = await import(apiModulePath);
